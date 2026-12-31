@@ -49,7 +49,7 @@ cd frontend; npm run build; npx playwright test
 
 ## 운영 서버
 
-`docker-compose.yml`이 프로그램과 https 인증서를 함께 켭니다. 서버에 저장소를 받고 `.env`, `token.json`, `drive_token.json`을 옮긴 뒤 `SITE_ADDRESS=접속주소 docker compose up -d --build`를 실행합니다.
+`docker-compose.yml`이 프로그램과 https 인증서를 함께 켭니다. 서버에 저장소를 받고 `.env`, `token.json`, `drive_token.json`을 옮긴 뒤 `.env`에 `SITE_ADDRESS=접속주소`를 넣고 `docker compose up -d --build`를 실행합니다.
 서버는 한 대로 운영합니다. 여러 대로 늘리려면 로그인 상태 저장소를 공용 DB로 바꿔야 합니다.
 
 ## 안드로이드 앱

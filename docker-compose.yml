@@ -1,4 +1,4 @@
-# 운영 서버 한 대에서 실행한다: SITE_ADDRESS=접속주소 docker compose up -d --build
+# 운영 서버 한 대에서 실행한다. .env 에 SITE_ADDRESS=접속주소 를 넣고: docker compose up -d --build
 services:
   app:
     build: .

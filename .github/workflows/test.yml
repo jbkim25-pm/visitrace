@@ -58,8 +58,8 @@ jobs:
       - uses: actions/checkout@v4
       # 운영 서버와 같은 방식으로 켜서 https 로 응답하는지 확인한다(실제 열쇠는 쓰지 않는다).
       - run: |
-          cp .env.example .env && echo '{}' | tee token.json > drive_token.json
-          SITE_ADDRESS=localhost docker compose up -d --build
+          cp .env.example .env && echo 'SITE_ADDRESS=localhost' >> .env && echo '{}' | tee token.json > drive_token.json
+          docker compose up -d --build
           curl -fsSk --retry 20 --retry-all-errors --retry-delay 2 https://localhost/api/health
           test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost/api/visits)" = 401
           curl -fsSk -o /dev/null https://localhost/
