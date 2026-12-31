@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+python-multipart
+postgrest
+openai
+google-api-python-client
+google-auth
+google-auth-httplib2
+google-auth-oauthlib
+cryptography
+reportlab
+pypdf
+rapidfuzz
+python-dotenv
+pydantic

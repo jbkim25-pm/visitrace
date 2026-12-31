@@ -1,0 +1,53 @@
+name: 시험
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+        working-directory: frontend
+      - run: pip install -r requirements-dev.txt && python -m pytest -q
+        working-directory: backend
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { device: [pc, phone] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: pip install -r backend/requirements-dev.txt
+      - run: npm ci && npm run build && npx playwright install --with-deps chromium && npx playwright test --project ${{ matrix.device }}
+        working-directory: frontend
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21", cache: gradle }
+      # 저장소 변수 VITE_API_BASE 에 운영 서버 주소(https://...)를 넣으면 실제로 접속되는 시험 앱이 만들어진다.
+      - run: npm ci && npm run app:sync
+        working-directory: frontend
+        env: { VITE_API_BASE: "${{ vars.VITE_API_BASE || 'https://not-configured.invalid' }}" }
+      - run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+        working-directory: frontend/android
+      - uses: actions/upload-artifact@v4
+        with: { name: VisiTrace-시험용-앱, path: frontend/android/app/build/outputs/apk/debug/app-debug.apk, retention-days: 14 }

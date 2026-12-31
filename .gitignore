@@ -1,0 +1,30 @@
+# 열쇠와 연결 정보 (절대 올리지 않는다)
+.env
+.env.*
+!.env.example
+credentials.json
+*token.json
+client_secret*.json
+_SECRETS*
+*.jks
+*.keystore
+
+# 실행하면서 생기는 파일
+backend/data/
+output/
+*.pdf
+!backend/assets/forms/*.pdf
+*.webm
+*.m4a
+*.apk
+*.aab
+
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+test-results/
+playwright-report/
+.claude/
+*.log

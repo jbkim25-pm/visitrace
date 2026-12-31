@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/.venv
+**/dist
+**/test-results
+.env*
+*token.json
+credentials.json
+backend/data
+frontend/android

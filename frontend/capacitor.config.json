@@ -1,0 +1,6 @@
+{
+  "appId": "kr.visitrace.app",
+  "appName": "VisiTrace",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false, "backgroundColor": "#FAF9F7" }
+}
