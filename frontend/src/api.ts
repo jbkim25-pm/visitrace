@@ -46,7 +46,9 @@ async function send(path: string, { method, json, body, query }: Options = {}): 
       body: json !== undefined ? JSON.stringify(json) : body,
     });
   } catch {
-    throw new ApiError(0, "서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해주세요.");
+    throw new ApiError(0, !IS_APP && location.hostname === "localhost"
+      ? "PC에서 VisiTrace 프로그램이 꺼져 있습니다. start.cmd 를 다시 실행한 뒤 시도해주세요."
+      : "서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해주세요.");
   }
   if (!res.ok) {
     const detail = await res.json().then((d) => d.detail, () => null);

@@ -49,8 +49,8 @@ cd frontend; npm run build; npx playwright test
 
 ## 운영 서버
 
-`Dockerfile`로 화면과 서버를 한 번에 올립니다. `.env.example`의 값을 서버의 비밀 환경변수로 넣고 `APP_ENV=production`, https로 운영하세요.
-서버 앞에 프록시가 있으면 `TRUSTED_PROXY`에 그 주소를 넣어야 접속 주소별 로그인 제한이 정확합니다. 서버는 한 대, 프로세스 하나로 운영합니다.
+`docker-compose.yml`이 프로그램과 https 인증서를 함께 켭니다. 서버에 저장소를 받고 `.env`, `token.json`, `drive_token.json`을 옮긴 뒤 `SITE_ADDRESS=접속주소 docker compose up -d --build`를 실행합니다.
+서버는 한 대로 운영합니다. 여러 대로 늘리려면 로그인 상태 저장소를 공용 DB로 바꿔야 합니다.
 
 ## 안드로이드 앱
 

@@ -51,3 +51,18 @@ jobs:
         working-directory: frontend/android
       - uses: actions/upload-artifact@v4
         with: { name: VisiTrace-시험용-앱, path: frontend/android/app/build/outputs/apk/debug/app-debug.apk, retention-days: 14 }
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # 운영 서버와 같은 방식으로 켜서 https 로 응답하는지 확인한다(실제 열쇠는 쓰지 않는다).
+      - run: |
+          cp .env.example .env && echo '{}' | tee token.json > drive_token.json
+          SITE_ADDRESS=localhost docker compose up -d --build
+          curl -fsSk --retry 20 --retry-all-errors --retry-delay 2 https://localhost/api/health
+          test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost/api/visits)" = 401
+          curl -fsSk -o /dev/null https://localhost/
+          docker compose exec -T app sh -c 'touch backend/data/write-test && rm backend/data/write-test'
+      - if: failure()
+        run: docker compose logs
