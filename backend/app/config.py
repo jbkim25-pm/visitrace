@@ -52,6 +52,9 @@ DRIVE_TOKEN_JSON = _get("DRIVE_TOKEN_JSON")
 VOICE_ENCRYPTION_KEY = _get("VOICE_ENCRYPTION_KEY")
 VOICE_RETENTION_DAYS = 30
 
+# 알림 메일에 넣는 접속 주소. 운영 서버의 SITE_ADDRESS(예: app.example.kr)를 쓴다.
+SITE_URL = f"https://{_get('SITE_ADDRESS')}" if _get("SITE_ADDRESS") else ""
+
 DEFAULT_INSTITUTION_MANAGER_EMAIL = _get("DEFAULT_INSTITUTION_MANAGER_EMAIL")
 
 # --- 로그인 유지 ---

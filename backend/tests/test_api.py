@@ -160,9 +160,11 @@ def test_record_flow(login, data):
     r = nurse.post(f"/api/visits/{vid}/send", json=form(v, nurse_signed=True, recipient_signed=True, file_name="../../나쁜/이름"))
     assert r.status_code == 200, r.text
     mail = fakes.sent_mail[0]
-    assert mail["to"] == "manager-a@example.com" and mail["pdf"][:5] == b"%PDF-"
-    assert "/" not in mail["filename"] and mail["filename"].endswith(".pdf")
+    assert set(mail) == {"to", "subject", "body"} and mail["to"] == "manager-a@example.com"
     v = nurse.get(f"/api/visits/{vid}").json()["visit"]
+    for private in ("홍길동", v["visit_date"], "36.5", "기록지.pdf"):   # 메일에는 환자 정보를 넣지 않는다
+        assert private not in mail["subject"] + mail["body"]
+    assert "/" not in v["file_name"] and v["file_name"].endswith(".pdf")
     assert v["status"] == "sent" and v["pdf_path"] is None and v["nurse_signed_at"]
 
     head = login("center_head.a")
@@ -176,12 +178,35 @@ def test_mail_failure_is_reported_and_saved(login, data, monkeypatch):
     nurse = login("nurse.a")
     vid = draft(nurse, data["recipient_a"])
     v = nurse.get(f"/api/visits/{vid}").json()["visit"]
-    monkeypatch.setattr(fakes.email_service, "send_pdf", lambda *a: (_ for _ in ()).throw(RuntimeError("smtp secret detail")))
+    monkeypatch.setattr(fakes.email_service, "send_notice", lambda *a: (_ for _ in ()).throw(RuntimeError("smtp secret detail")))
     r = nurse.post(f"/api/visits/{vid}/send", json=form(v, special_notes="고친 내용"))
     assert r.status_code == 502 and "secret" not in r.text
     after = nurse.get(f"/api/visits/{vid}").json()["visit"]
     assert after["special_notes"] == "고친 내용" and after["status"] == "draft"
     assert db.list_email_logs(vid)[0]["status"] == "failed"
+
+
+def test_notice_mail_has_login_link_and_no_attachment(monkeypatch):
+    import base64
+    import email
+    import email.policy
+    import importlib.util
+    from pathlib import Path
+    from unittest.mock import MagicMock
+    path = Path(fakes.email_service.__file__)   # 가짜로 바꾸지 않은 원래 발송 함수를 확인한다
+    spec = importlib.util.spec_from_file_location("real_email_service", path)
+    real = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(real)
+    gmail = MagicMock()
+    monkeypatch.setattr(real, "build", lambda *a, **k: gmail)
+    monkeypatch.setattr(real.google_auth, "credentials", lambda *a: None)
+    monkeypatch.setattr(config, "SITE_URL", "https://app.example.kr")
+    real.send_notice("manager@example.com", real.NOTICE_SUBJECT, real.notice_body())
+    raw = gmail.users().messages().send.call_args.kwargs["body"]["raw"]
+    sent = email.message_from_bytes(base64.urlsafe_b64decode(raw), policy=email.policy.default)
+    assert not sent.is_multipart() and "https://app.example.kr/records" in sent.get_content()
+    monkeypatch.setattr(config, "SITE_URL", "")
+    assert "http" not in real.notice_body()
 
 
 def test_no_patient_file_left_on_server(login, data):

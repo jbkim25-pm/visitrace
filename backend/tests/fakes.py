@@ -54,8 +54,7 @@ def install() -> None:
     gpt_mapping_service.map_transcript_to_form = _form
     pii_masking._ai_spans = lambda text: []
     voice_records._speaker_turns = lambda text, row: [{"label": "간호사", "text": text + " 홍길동 010-1234-5678"}]
-    email_service.send_pdf = lambda to, subject, body, filename, pdf: sent_mail.append(
-        {"to": to, "subject": subject, "filename": filename, "pdf": pdf})
+    email_service.send_notice = lambda to, subject, body: sent_mail.append({"to": to, "subject": subject, "body": body})
 
 
 def seed() -> dict:
