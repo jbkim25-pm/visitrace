@@ -292,7 +292,7 @@ _sending_lock = threading.Lock()
 @router.post("/visits/{visit_id}/send")
 def send_visit(visit_id: UUID, body: VisitIn, user: access.User):
     visit = access.visit_to_edit(user, str(visit_id))
-    recipient, nurse, center = _related(visit)
+    recipient, _, center = _related(visit)
     to = _send_to(center)
     if not to:
         raise HTTPException(400, "센터 관리자 이메일이 등록되어 있지 않습니다. 센터장에게 등록을 요청해주세요.")
@@ -301,12 +301,10 @@ def send_visit(visit_id: UUID, body: VisitIn, user: access.User):
             raise HTTPException(409, "이미 발송하고 있습니다. 잠시만 기다려주세요.")
         _sending.add(visit["id"])
     try:
-        saved = _save(body, visit, recipient)
-        subject = email_service.default_subject(recipient["name"], str(saved["visit_date"]))
+        _save(body, visit, recipient)
+        subject = email_service.NOTICE_SUBJECT
         try:
-            pdf = pdf_service.generate_visit_pdf(saved, recipient, center, nurse)
-            email_service.send_pdf(to, subject, email_service.default_body(nurse["name"], recipient["name"], str(saved["visit_date"])),
-                                   saved["file_name"], pdf)
+            email_service.send_notice(to, subject, email_service.notice_body())
         except Exception as e:
             log.warning("메일 발송 실패: %s", type(e).__name__)
             db.log_email(visit["id"], to, user["id"], "발송 실패", "failed", str(e)[:500])
@@ -319,7 +317,7 @@ def send_visit(visit_id: UUID, body: VisitIn, user: access.User):
         except Exception:   # 메일은 이미 나갔으므로 실패로 알리면 두 번 보내게 된다
             log.exception("발송 상태 기록 실패")
             warning = "메일은 발송했지만 발송 상태를 기록하지 못했습니다. 다시 보내지 마세요."
-        return {"sent_to": email_service.mask_email(to), "file_name": saved["file_name"], "warning": warning}
+        return {"sent_to": email_service.mask_email(to), "warning": warning}
     finally:
         with _sending_lock:
             _sending.discard(visit["id"])

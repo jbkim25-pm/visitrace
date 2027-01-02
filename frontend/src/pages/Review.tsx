@@ -84,18 +84,18 @@ function Editor({ detail, reload }: { detail: VisitDetail; reload(): Promise<voi
         {!f.recipient_signed && <Text label="대리 서명 사유 등 (해당할 때)" maxLength={500} value={f.recipient_sign_note} onChange={set("recipient_sign_note")} />}
       </section>
 
-      <section className="card stack"><h2>센터로 메일 발송</h2>
-        <Text label="첨부 파일명" maxLength={150} value={f.file_name} onChange={set("file_name")} />
+      <section className="card stack"><h2>센터에 알림 메일 발송</h2><p className="muted">메일에는 환자 정보와 PDF를 넣지 않고 기록지가 도착했다는 알림만 보냅니다. 센터장은 로그인해서 기록지를 확인합니다.</p>
+        <Text label="PDF 파일명(내려받을 때)" maxLength={150} value={f.file_name} onChange={set("file_name")} />
         <Field label="받는 사람(센터 관리자)" hint="개인정보 보호를 위해 주소 일부를 가렸습니다."><input disabled value={detail.send_to || "등록된 이메일이 없습니다"} /></Field>
         {visit.status === "sent" && <Note kind="good">이미 발송한 기록지입니다.</Note>}
-        <button className="btn primary full" disabled={!detail.send_to || send.busy || save.busy} onClick={() => setAsk(true)}>{send.busy ? "발송하는 중..." : "메일 발송"}</button><Err>{send.error}</Err>
+        <button className="btn primary full" disabled={!detail.send_to || send.busy || save.busy} onClick={() => setAsk(true)}>{send.busy ? "발송하는 중..." : "알림 메일 발송"}</button><Err>{send.error}</Err>
         <div className="row"><button className="btn" disabled={save.busy || send.busy} onClick={() => save.run(async () => { await api(url, { method: "PUT", json: f }); setDirty(false); toast("저장했습니다."); await reload(); })}>작성 내용 저장</button>
           <button className="btn" disabled={pdf.busy} onClick={() => pdf.run(async () => { const r = await apiBlob(`${url}/pdf`, { json: f }); await saveFile(r.blob, r.name || f.file_name || "기록지.pdf"); })}>PDF 파일 받기</button><Link className="btn" to="/my-records">내 기록지</Link></div>
         <Err>{save.error || pdf.error}</Err><p className="muted">이메일 발송은 국민건강보험공단 제출 절차를 대체하지 않습니다.</p>
       </section>
 
-      {ask && <Modal title="센터로 발송할까요?" onClose={() => setAsk(false)}>
-        <p>{detail.send_to} 으로 {recipient.name} 어르신의 기록지 PDF를 보냅니다.</p>
+      {ask && <Modal title="센터에 알릴까요?" onClose={() => setAsk(false)}>
+        <p>{detail.send_to} 으로 기록지 도착 알림을 보냅니다. 메일에는 환자 정보가 들어가지 않습니다.</p>
         {unsigned && <Note kind="warn">서명 확인이 끝나지 않았습니다.</Note>}{visit.status === "sent" && <Note kind="warn">이미 발송한 기록지입니다. 다시 보내면 메일이 한 통 더 갑니다.</Note>}
         <div className="row"><button className="btn primary" onClick={() => { setAsk(false); void send.run(async () => {
           const r = await api<{ sent_to: string; warning: string | null }>(`${url}/send`, { json: f }); setDirty(false); toast(r.warning ?? `${r.sent_to} 으로 발송했습니다.`); await reload();
